@@ -41,10 +41,10 @@ record BamRecord {
 workflow PIPELINE_INITIALISATION {
 
     take:
-    version           // boolean: Display version and exit
-    monochrome_logs   // boolean: Do not use coloured log outputs
-    nextflow_cli_args // array: List of positional nextflow CLI args
-    outdir: Path      // path: The output directory where the results will be saved
+    version: Boolean         // boolean: Display version and exit
+    _monochrome_logs: Boolean // boolean: Do not use coloured log outputs
+    nextflow_cli_args: List  // array: List of positional nextflow CLI args
+    outdir: Path             // path: The output directory where the results will be saved
     
 
     main:
@@ -75,16 +75,16 @@ workflow PIPELINE_INITIALISATION {
         .map { row ->
             def fastqs = []
             if (params.fastq_path_prefix != null) {
-                fastqs += [ params.fastq_path_prefix + "/" + row['fq1'] ]
+                fastqs += [ file(params.fastq_path_prefix + "/" + row['fq1']) ]
             } else {
-                fastqs += [ row['fq1'] ]
+                fastqs += [ file(row['fq1']) ]
             }
             def single_end = true
             if (row['fq2'] != "") {
                 if (params.fastq_path_prefix != null) {
-                    fastqs += [ params.fastq_path_prefix + "/" + row['fq2'] ]
+                    fastqs += [ file(params.fastq_path_prefix + "/" + row['fq2']) ]
                 } else {
-                    fastqs += [ row['fq2'] ]
+                    fastqs += [ file(row['fq2']) ]
                 }
                 single_end = false
             }
@@ -104,13 +104,13 @@ workflow PIPELINE_INITIALISATION {
         .flatMap { tsv -> tsv.splitCsv(sep: "\t", header: true) }
         .map { row -> record(
                 genome: row['species'],
-                fasta: [ row['genome'], "${row['genome']}.fai" ],
+                fasta: [ file(row['genome']), file("${row['genome']}.fai") ],
                 index: [
-                    "${row['genome']}.amb",
-                    "${row['genome']}.ann",
-                    "${row['genome']}.bwt",
-                    "${row['genome']}.pac",
-                    "${row['genome']}.sa"
+                    file("${row['genome']}.amb"),
+                    file("${row['genome']}.ann"),
+                    file("${row['genome']}.bwt"),
+                    file("${row['genome']}.pac"),
+                    file("${row['genome']}.sa"),
                 ]
             )
         }
@@ -160,8 +160,8 @@ workflow PIPELINE_INITIALISATION {
 workflow PIPELINE_COMPLETION {
 
     take:
-    outdir          //    path: Path to output directory where results will be published
-    monochrome_logs // boolean: Disable ANSI colour codes in log output
+    _outdir: Path          //    path: Path to output directory where results will be published
+    monochrome_logs: Boolean // boolean: Disable ANSI colour codes in log output
 
     main:
     summary_params = [:]
@@ -189,7 +189,8 @@ workflow PIPELINE_COMPLETION {
 // Validate channels from input samplesheet
 //
 def validateInputSamplesheet(input) {
-    def (metas, fastqs) = input[1..2]
+    def metas = input[1]
+    def fastqs = input[2]
 
     // Check that multiple runs of the same sample are of the same datatype i.e. single-end / paired-end
     def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size == 1

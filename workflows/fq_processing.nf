@@ -91,7 +91,7 @@ workflow FQ_PROCESSING {
 
     // Compile versions of tools used in the workflow
     ch_versions = channel.topic("versions")
-        .map { row -> new VersionRecord(row) }
+        .map { row -> record(row) }
         .map { row -> "${row.tool}\t${row.version}" }
         .collect ( )
 
