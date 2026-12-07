@@ -18,8 +18,8 @@ process COVERAGE {
     output:
     record(
         meta: meta,
-        bam: file("${meta.id}.bam"),
-        bai: file("${meta.id}.bai"),
+        bam: bam,
+        bai: bai,
         coverage: file("${meta.id}.coverage")
     )
 
