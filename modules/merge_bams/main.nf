@@ -23,7 +23,7 @@ process MERGE_BAMS {
     record(
         meta: meta,
         bam: file("${meta.id}.bam"),
-        bai: file("${meta.id}.bai"),
+        bai: file("${meta.id}.bam.bai"),
     )
 
     topic:
