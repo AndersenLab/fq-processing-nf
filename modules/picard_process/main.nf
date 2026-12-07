@@ -2,7 +2,7 @@ nextflow.enable.types = true
 
 process PICARD_PROCESS {
     tag "$meta.id"
-    label 'process_low'
+    label 'process_low array'
 
     conda "${moduleDir}/environment.yml"
     container 'community.wave.seqera.io/library/picard:3.4.0--e9963040df0a9bf6'
