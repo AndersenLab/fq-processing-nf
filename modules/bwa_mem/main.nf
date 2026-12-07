@@ -2,7 +2,8 @@ nextflow.enable.types = true
 
 process BWA_MEM {
     tag "${meta.id}"
-    label 'process_high array'
+    label 'process_high'
+    label 'array'
 
     conda "${moduleDir}/environment.yml"
     container 'community.wave.seqera.io/library/bwa_htslib_samtools:83b50ff84ead50d0'

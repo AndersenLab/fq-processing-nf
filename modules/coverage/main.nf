@@ -3,6 +3,7 @@ nextflow.enable.types = true
 process COVERAGE {
     tag "$meta.id"
     label 'process_low'
+    label 'array'
 
     container "quay.io/biocontainers/mosdepth:0.3.3--h37c5b7d_2"
 

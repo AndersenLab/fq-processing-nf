@@ -3,6 +3,7 @@ nextflow.enable.types = true
 process FASTP {
     tag "${meta.id}"
     label 'process_medium'
+    label 'array'
 
     conda "${moduleDir}/environment.yml"
     container "community.wave.seqera.io/library/fastp:1.0.1--c8b87fe62dcc103c"

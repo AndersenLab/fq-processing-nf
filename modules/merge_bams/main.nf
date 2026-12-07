@@ -2,7 +2,8 @@ nextflow.enable.types = true
 
 process MERGE_BAMS {
     tag "$meta.id"
-    label 'process_low array'
+    label 'process_low'
+    label 'array'
 
     conda "${moduleDir}/environment.yml"
     container 'community.wave.seqera.io/library/bwa_htslib_samtools:83b50ff84ead50d0'

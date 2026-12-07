@@ -3,6 +3,7 @@ nextflow.enable.types = true
 process SUBSET_READS {
     tag "${meta.id}"
     label "local"
+    label 'array'
     maxRetries 0
 
     conda null
