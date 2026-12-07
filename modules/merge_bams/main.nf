@@ -49,8 +49,8 @@ process MERGE_BAMS {
             ${prefix}.bam \\
             -o ${prefix}.bam.bai
     else
-        ln \$(realpath ${bams[0]}) ${prefix}.bam
-        ln \$(realpath ${bais[0]}) ${prefix}.bam.bai
+        mv ${bams[0]} ${prefix}.bam
+        mv ${bais[0]} ${prefix}.bam.bai
     fi
     """
 
