@@ -90,28 +90,20 @@ workflow ALIGN_READS {
             def files = row[1].toList().collectMany { it -> it }.toSorted()
             def bams = files.findAll { it -> it.name.endsWith('.bam') }.toList()
             def bais = files.findAll { it -> it.name.endsWith('.bai') }.toList()
+            def need_merging = true
+            if (bams.size() == 1) {
+                need_merging = false
+            }
             record(
-                meta: [id: row[0]],
+                meta: [id: row[0], need_merging: need_merging],
                 bams: bams,
                 bais: bais
             )
         }
 
-    ch_multi_bams = ch_grouped_bams
-        .filter { row -> row.bams.size() > 1 }
-
-    ch_single_bams = ch_grouped_bams
-        .filter { row -> row.bams.size() == 1 }
-        .map { row -> record(
-                meta: row.meta,
-                bam: row.bams[0],
-                bai: row.bais[0]
-            )
-        }
-
     ch_merged_bams = MERGE_BAMS (
-        ch_multi_bams
-    ).mix ( ch_single_bams )
+        ch_grouped_bams
+    )
 
     ch_coverage_bams = COVERAGE (
         ch_merged_bams

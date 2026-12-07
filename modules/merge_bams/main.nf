@@ -31,21 +31,26 @@ process MERGE_BAMS {
     script:
     def args = task.ext.args        ?: ''
     def prefix = task.ext.prefix    ?: "${meta.id}"
-
+    def merge = meta.need_merging ? "true" : "false"
     """
-    samtools \\
-        merge \\
-        ${args} \\
-        -o ${prefix}.bam \\
-        -@ $task.cpus \\
-        ${bams}
+    if [ ${merge} == "true" ]; then
+        samtools \\
+            merge \\
+            ${args} \\
+            -o ${prefix}.bam \\
+            -@ $task.cpus \\
+            ${bams}
 
-    samtools \\
-        index \\
-        -b \\
-        --threads $task.cpus \\
-        ${prefix}.bam \\
-        -o ${prefix}.bam.bai
+        samtools \\
+            index \\
+            -b \\
+            --threads $task.cpus \\
+            ${prefix}.bam \\
+            -o ${prefix}.bam.bai
+    else
+        ln \$(realpath ${bams[0]}) ${prefix}.bam
+        ln \$(realpath ${bais[0]}) ${prefix}.bam.bai
+    fi
     """
 
     stub:
