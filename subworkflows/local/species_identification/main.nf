@@ -45,6 +45,7 @@ workflow SPECIES_IDENTIFICATION {
                 .collect()
         )
         .combine ( ch_genomesheet )
+        .combine ( subsample )
         .map { row -> record (
                 meta: [
                     id: row[0].meta.id,
@@ -56,10 +57,9 @@ workflow SPECIES_IDENTIFICATION {
                 fastqs: row[0].fastqs,
                 indices: row[1],
                 genomesheet: row[2],
-                subsample: subsample
+                subsample: row[3]
             )
         }
-        .view()
     
     ch_species_mapping = SPECIES_MAPPING (
         ch_sample_genome
