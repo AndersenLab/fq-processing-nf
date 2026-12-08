@@ -79,7 +79,7 @@ workflow SPECIES_IDENTIFICATION {
         .flatMap { csv -> csv.passed.splitCsv ( ) }
         .map { row -> 
             record(
-                id: row,
+                id: row[0],
             )
         }
         .join (
