@@ -101,6 +101,7 @@ workflow {
     // WORKFLOW: Run main workflow
     //
     fq_processing_call = FQ_PROCESSING (
+        pipeline_initialization_call.genomesheet,
         pipeline_initialization_call.samples,
         pipeline_initialization_call.genomes,
         pipeline_initialization_call.existing_bams

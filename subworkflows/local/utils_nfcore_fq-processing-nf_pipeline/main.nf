@@ -70,7 +70,9 @@ workflow PIPELINE_INITIALISATION {
     // Create channel from input file provided through params.input
     //
 
-    ch_samples = channel.fromPath( params.samplesheet, checkIfExists: true )
+    ch_samplesheet = channel.fromPath( params.samplesheet, checkIfExists: true )
+
+    ch_samples = ch_samplesheet
         .flatMap { tsv -> tsv.splitCsv(sep: "\t", header: true) }
         .map { row ->
             def fastqs = []
@@ -100,7 +102,9 @@ workflow PIPELINE_INITIALISATION {
             )
         }
 
-    ch_genomes = channel.fromPath( params.genomesheet, checkIfExists: true )
+    ch_genomesheet = channel.fromPath( params.genomesheet, checkIfExists: true )
+
+    ch_genomes = ch_genomesheet
         .flatMap { tsv -> tsv.splitCsv(sep: "\t", header: true) }
         .map { row -> record(
                 genome: row['species'],
@@ -146,6 +150,7 @@ workflow PIPELINE_INITIALISATION {
     }
 
     emit:
+    genomesheet: Channel<Path>        = ch_genomesheet
     samples: Channel<SampleRecord>    = ch_samples
     genomes: Channel<GenomeRecord>    = ch_genomes
     existing_bams: Channel<BamRecord> = ch_existing_bams
@@ -164,7 +169,6 @@ workflow PIPELINE_COMPLETION {
     monochrome_logs: Boolean // boolean: Disable ANSI colour codes in log output
 
     main:
-    summary_params = [:]
 
     //
     // Completion email and summary

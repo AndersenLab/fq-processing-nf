@@ -44,6 +44,7 @@ record VersionRecord {
 workflow FQ_PROCESSING {
 
     take:
+    ch_genomesheet   : Channel<Path>
     ch_samples       : Channel<SampleRecord>
     ch_genomes       : Channel<GenomeRecord>
     ch_existing_bams : Channel<BamRecord>
@@ -70,6 +71,7 @@ workflow FQ_PROCESSING {
         ch_identified    = ch_trimmed
     } else {
         species_identification_call = SPECIES_IDENTIFICATION(
+            ch_genomesheet,
             ch_trimmed,
             ch_genomes,
             channel.value( params.subsample ),

@@ -5,8 +5,7 @@ nextflow.enable.types = true
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-include { SUBSET_READS             } from '../../../modules/subset_reads'
-include { BWA_MEM as SI_BWA_MEM    } from '../../../modules/bwa_mem'
+include { SPECIES_MAPPING          } from '../../../modules/species_mapping'
 include { COMPILE_SPECIES_STATS    } from '../../../modules/compile_species_stats'
 
 /*
@@ -32,40 +31,38 @@ record StatsRecord {
 workflow SPECIES_IDENTIFICATION {
 
     take:
+    ch_genomesheet: Channel<Path>
     ch_trimmed: Channel<SampleRecord>
     ch_genomes: Channel<GenomeRecord>
     subsample: Value<Integer>
     min_mapping: Value<BigDecimal>
 
     main:
-    ch_subset = SUBSET_READS (
-            ch_trimmed,
-            subsample
+    ch_sample_genome = ch_trimmed
+        .combine (
+            ch_genomes
+                .flatMap { row -> row.index }
+                .collect()
         )
-        
-    ch_sample_genome = ch_subset
-        .combine ( ch_genomes )
-        .map { tuple ->
-            def sample = tuple[0]
-            def genome = tuple[1]
-            def meta = [
-                id:"${sample.meta.id}_${genome.genome}",
-                sample:sample.meta.id,
-                expected_species:sample.meta.species,
-                species:genome.genome,
-                stats_only:true
-            ]
-            record(
-                meta: meta,
-                fastqs: sample.fastqs.toList().toSorted(),
-                fasta: genome.fasta,
-                index: genome.index,
+        .combine ( ch_genomesheet )
+        .map { row -> record (
+                meta: [
+                    id: row[0].meta.id,
+                    strain: row[0].meta.strain,
+                    lb: row[0].meta.lb,
+                    expected_species: row[0].meta.species,
+                    single_end: row[0].meta.single_end
+                ],
+                fastqs: row[0].fastqs,
+                indices: row[1],
+                genomesheet: row[2],
+                subsample: subsample
             )
         }
-
-    ch_species_mapping = SI_BWA_MEM (
-            ch_sample_genome
-        )
+    
+    ch_species_mapping = SPECIES_MAPPING (
+        ch_sample_genome
+    )
     
     ch_species_stats = ch_species_mapping
         .map { row -> row.stats }
@@ -78,12 +75,10 @@ workflow SPECIES_IDENTIFICATION {
         )
 
     ch_identified = ch_compiled_stats
-        .flatMap { csv -> csv.passed.splitCsv(sep: "\t", header: true) }
+        .flatMap { csv -> csv.passed.splitCsv ( ) }
         .map { row -> 
-            def tsvRow = row as Map
             record(
-                id: tsvRow.strain,
-                species: tsvRow.species
+                id: row,
             )
         }
         .join (
