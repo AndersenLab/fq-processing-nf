@@ -64,7 +64,7 @@ process COMPILE_SPECIES_STATS {
             split(SAMPLES[SORTED[I]],SCORES,"\\t");
             BEST_INDEX=3;
             BEST_SCORE=SCORES[BEST_INDEX];
-            for (J=4;J<=length(SCORES)){
+            for (J=4;J<=length(SCORES);J++){
                 if (SCORES[J] > BEST_SCORE) {
                     BEST_SCORE = SCORES[J];
                     BEST_INDEX = J;
