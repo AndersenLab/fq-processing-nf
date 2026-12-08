@@ -59,6 +59,7 @@ workflow SPECIES_IDENTIFICATION {
                 subsample: subsample
             )
         }
+        .view()
     
     ch_species_mapping = SPECIES_MAPPING (
         ch_sample_genome

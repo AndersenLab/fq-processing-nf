@@ -2,7 +2,7 @@ nextflow.enable.types = true
 
 process SPECIES_MAPPING {
     tag "${meta.id}"
-    label 'process_medium'
+    label 'process_low'
     label 'array'
 
     conda "${moduleDir}/environment.yml"
