@@ -17,7 +17,7 @@ process COMPILE_SPECIES_STATS {
     output:
     record(
         stats: file("species_mapping_stats.tsv"),
-        passed: file("passed_samples.tsv"),
+        passed: file("passed_samples.txt"),
         failed: file("failed_samples.tsv"),
     )
 
