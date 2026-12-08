@@ -14,7 +14,7 @@ process SPECIES_MAPPING {
         fastqs: List<Path>,
         indices: Bag<Path>,
         genomesheet: Path,
-        subsample: Value<Integer>
+        subsample: Integer
     )
 
     stage:
