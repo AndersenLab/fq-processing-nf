@@ -46,7 +46,7 @@ process COMPILE_SPECIES_STATS {
     }{
         # save header
         if (NR == 1) {
-            HEADER = $0;
+            HEADER = \$0;
             split(HEADER,HEADER_ARR,"\\t");
         }
         # Ingest percent mapping for each sample-species combination, keyed by sample
