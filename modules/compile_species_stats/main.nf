@@ -46,7 +46,8 @@ process COMPILE_SPECIES_STATS {
     }{
         # save header
         if (NR == 1) {
-            HEADER = \$0;
+            HEADER = $0;
+            split(HEADER,HEADER_ARR,"\\t");
         }
         # Ingest percent mapping for each sample-species combination, keyed by sample
         if (FNR > 1) {
@@ -71,13 +72,13 @@ process COMPILE_SPECIES_STATS {
             }
             FAILED = "true";
             if (BEST_SCORE >= MINMAPPING) {
-                if (SCORES[2] == HEADER[BEST_INDEX]) {
+                if (SCORES[2] == HEADER_ARR[BEST_INDEX]) {
                     print SCORES[1] > "passed_samples.txt";
                     FAILED = "false";
                 }
             }
             if (FAILED == "true") {
-                printf "%s\\t%s\\t%s\\t%s\\n", SCORES[1], SCORES[2], HEADER[BEST_INDEX], SCORES[BEST_INDEX] > "failed_samples.tsv";
+                printf "%s\\t%s\\t%s\\t%s\\n", SCORES[1], SCORES[2], HEADER_ARR[BEST_INDEX], SCORES[BEST_INDEX] > "failed_samples.tsv";
             }
         }
     }' stats/*
