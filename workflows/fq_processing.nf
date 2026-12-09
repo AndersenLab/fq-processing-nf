@@ -69,6 +69,7 @@ workflow FQ_PROCESSING {
             )
         )
         ch_identified    = ch_trimmed
+        ch_failed    = channel.empty()
     } else {
         species_identification_call = SPECIES_IDENTIFICATION(
             ch_genomesheet,
@@ -79,6 +80,7 @@ workflow FQ_PROCESSING {
         )
         ch_species_stats     = species_identification_call.species_stats
         ch_identified        = species_identification_call.identified
+        ch_failed        = species_identification_call.failed
     }
 
     // If reads were trimmed, organize them by their identified species or as needing review
@@ -102,7 +104,8 @@ workflow FQ_PROCESSING {
     )
 
     emit:
-    trimmed: Channel<SampleRecord>      = ch_trimmed
+    identified: Channel<SampleRecord>   = ch_identified
+    failed: Channel<SampleRecord>       = ch_failed
     species_stats: Value<StatsRecord>   = ch_species_stats
     aligned: Channel<BamRecord>         = ch_aligned
     mapping_stats: Value<Path>          = ch_mapping_stats

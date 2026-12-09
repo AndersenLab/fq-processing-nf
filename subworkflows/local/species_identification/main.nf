@@ -91,9 +91,32 @@ workflow SPECIES_IDENTIFICATION {
             )
         }
 
+    ch_failed = ch_compiled_stats
+        .flatMap { csv -> csv.passed.splitCsv (sep: "\t", header: true ) }
+        .map { row -> 
+            record(
+                id: row['sample'],
+            )
+        }
+        .join (
+            ch_trimmed.map { row -> record(
+                id: row.meta.id,
+                meta: row.meta,
+                fastqs: row.fastqs
+                )
+            }, by: "id"
+        )
+        .map { row -> 
+            record(
+                meta: row.meta,
+                fastqs: row.fastqs,
+            )
+        }
+
     emit:
     species_stats: Value<StatsRecord> = ch_compiled_stats
     identified: Channel<SampleRecord>   = ch_identified
+    failed: Channel<SampleRecord>   = ch_failed
 }
 
 

@@ -24,6 +24,7 @@ params {
     skip_species_check: Boolean    = false
     merge_external_bams: Boolean   = false
 
+    outdir: Path                   = workflow.outputDir
     publish_dir_mode: String       = 'copy'
     monochrome_logs: Boolean       = false
     version: Boolean               = false
@@ -116,7 +117,8 @@ workflow {
     )
 
     publish:
-    trimmed       = fq_processing_call.trimmed
+    identified    = fq_processing_call.identified
+    failed        = fq_processing_call.failed
     aligned       = fq_processing_call.aligned
     species_stats = fq_processing_call.species_stats
     mapping_stats = fq_processing_call.mapping_stats
@@ -124,9 +126,16 @@ workflow {
 }
 
 output {
-    trimmed: Channel<SampleRecord> {
+    identified: Channel<SampleRecord> {
         path { sample ->
-            sample.fastqs >> (params.skip_trimming ? null : "trimmed/")
+            sample.fastqs >> (params.skip_trimming ? null : "trimmed/${sample.meta.species}/")
+        }
+        mode params.publish_dir_mode
+        overwrite true
+    }
+    failed: Channel<SampleRecord> {
+        path { sample ->
+            sample.fastqs >> (params.skip_trimming ? null : "trimmed/failed/")
         }
         mode params.publish_dir_mode
         overwrite true
