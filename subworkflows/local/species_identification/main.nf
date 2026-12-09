@@ -92,7 +92,7 @@ workflow SPECIES_IDENTIFICATION {
         }
 
     ch_failed = ch_compiled_stats
-        .flatMap { csv -> csv.passed.splitCsv (sep: "\t", header: true ) }
+        .flatMap { csv -> csv.failed.splitCsv (sep: "\t", header: true ) }
         .map { row -> 
             record(
                 id: row['sample'],

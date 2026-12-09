@@ -33,10 +33,10 @@ process GET_EXISTING_BAMS {
     sort | \\
     uniq > strains.csv
 
-    echo -e "strain\\tbam\\tbai" >> existing_bams_${genome}.tsv
+    echo -e "strain\\tspecies\\tbam\\tbai" >> existing_bams_${genome}.tsv
     for STRAIN in \$(cat strains.csv); do
         if [[ -e $bam_dir/\$STRAIN.bam ]]; then
-            echo -e "\${STRAIN}\\t${bam_dir}/\${STRAIN}.bam\\t${bam_dir}/\${STRAIN}.bam.bai" >> existing_bams_${genome}.tsv
+            echo -e "\${STRAIN}\\t${genome}\\t${bam_dir}/\${STRAIN}.bam\\t${bam_dir}/\${STRAIN}.bam.bai" >> existing_bams_${genome}.tsv
         fi
     done
     """

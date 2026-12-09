@@ -24,7 +24,7 @@ params {
     skip_species_check: Boolean    = false
     merge_external_bams: Boolean   = false
 
-    outdir: Path                   = workflow.outputDir
+    outdir: String                   = 'results'
     publish_dir_mode: String       = 'copy'
     monochrome_logs: Boolean       = false
     version: Boolean               = false

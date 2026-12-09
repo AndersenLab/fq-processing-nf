@@ -16,7 +16,7 @@ process MERGE_BAM_LIST {
     script:
     def sorted_files = bam_tsvs.toList().toSorted { f -> f.name }.join(' ')
     """
-    echo -e "strain\\tbam\\tbai" >> existing_bams.tsv
+    echo -e "strain\\tspecies\\tbam\\tbai" >> existing_bams.tsv
     for I in $sorted_files; do
         tail -n +2 \$I >> existing_bams.tsv
     done
@@ -24,6 +24,6 @@ process MERGE_BAM_LIST {
 
     stub:
     """
-    echo -e "strain\\tbam\\tbai" >> existing_bams.tsv
+    echo -e "strain\\tspecies\\tbam\\tbai" >> existing_bams.tsv
     """
 }

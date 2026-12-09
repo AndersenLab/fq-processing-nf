@@ -81,21 +81,25 @@ workflow ALIGN_READS {
     )
 
     ch_grouped_bams = ch_picard_bams
-        .map { row -> tuple( row.meta.strain, [row.bam, row.bai] ) }
+        .map { row -> tuple( row.meta.strain, [species: row.meta.species, bam: row.bam, bai: row.bai] ) }
         .mix (
-            ch_existing_bams.map { row -> tuple( row.meta.strain, [row.bam, row.bai] ) }
+            ch_existing_bams.map { row -> tuple( row.meta.strain, [species: row.meta.species, bam: row.bam, bai: row.bai] ) }
         )
         .groupBy ( )
         .map { row ->
-            def files = row[1].toList().collectMany { it -> it }.toSorted()
-            def bams = files.findAll { it -> it.name.endsWith('.bam') }.toList()
-            def bais = files.findAll { it -> it.name.endsWith('.bai') }.toList()
+            def species = row[1].toList()[0].species
+            def bams = row[1].toList().collectMany { it -> it.bam }.toSorted()
+            def bais = row[1].toList().collectMany { it -> it.bai }.toSorted()
             def need_merging = true
             if (bams.size() == 1) {
                 need_merging = false
             }
             record(
-                meta: [id: row[0], need_merging: need_merging],
+                meta: [
+                    id: row[0],
+                    species: species,
+                    need_merging: need_merging,
+                ],
                 bams: bams,
                 bais: bais
             )
