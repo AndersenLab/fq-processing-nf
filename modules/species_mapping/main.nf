@@ -80,7 +80,7 @@ process SPECIES_MAPPING {
         HEADER="\${HEADER}\\t\${SPECIES[\${I}]}"
     done
     echo -e \${HEADER} > ${meta.id}.mapping_stats
-    echo -e -n "${meta.id}\\t${meta.expected_species}" >> ${meta.id}.mapping_stats
+    echo -e -n "${meta.id}\\t${meta.species}" >> ${meta.id}.mapping_stats
 
     # For each species, map reads and determine % mapped
     for I in \$(seq 0 1 \$(expr \${#SPECIES[*]} - 1)); do

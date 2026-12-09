@@ -47,13 +47,7 @@ workflow SPECIES_IDENTIFICATION {
         .combine ( ch_genomesheet )
         .combine ( subsample )
         .map { row -> record (
-                meta: [
-                    id: row[0].meta.id,
-                    strain: row[0].meta.strain,
-                    lb: row[0].meta.lb,
-                    expected_species: row[0].meta.species,
-                    single_end: row[0].meta.single_end
-                ],
+                meta: row[0].meta,
                 fastqs: row[0].fastqs,
                 indices: row[1],
                 genomesheet: row[2],
